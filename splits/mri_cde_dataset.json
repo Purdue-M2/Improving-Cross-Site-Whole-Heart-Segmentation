@@ -1,0 +1,19 @@
+{
+  "channel_names": {
+    "0": "MRI"
+  },
+  "labels": {
+    "background": 0,
+    "myocardium_left_ventricle": 1,
+    "left_atrium": 2,
+    "left_ventricle_blood_cavity": 3,
+    "right_atrium": 4,
+    "right_ventricle_blood_cavity": 5,
+    "ascending_aorta": 6,
+    "pulmonary_artery": 7
+  },
+  "numTraining": 20,
+  "file_ending": ".nii.gz",
+  "name": "Dataset014_MR_RealCD",
+  "description": "MRI baseline: train on real Site C/D (20), test on real Site E (26)"
+}

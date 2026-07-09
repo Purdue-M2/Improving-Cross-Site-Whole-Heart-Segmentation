@@ -1,0 +1,19 @@
+# Environment for the CT AB/G split (Dataset009_split1_AB_base).
+# source this before any nnUNetv2_* command for this split.
+# CHANGE every path below to match your own filesystem layout.
+
+export nnUNet_raw=/path/to/data/ct_abg/raw
+export nnUNet_preprocessed=/path/to/data/ct_abg/preprocessed
+export nnUNet_results=/path/to/data/ct_abg/results
+
+# Disable torch.compile if on an architecture Triton doesn't support
+# (e.g. aarch64/ARM64 GPU nodes) -- harmless to leave =0 elsewhere too.
+export nnUNet_compile=0
+
+# Points nnU-Net at this repo's custom trainer (BiasField+Bezier) so
+# `-tr nnUNetTrainerLayer2BezierDualNormCT` resolves.
+export nnUNet_extTrainer=/path/to/whs_care/trainers
+
+# Pretrained CT checkpoint to fine-tune from (e.g. a TotalSegmentator
+# cardiac CT checkpoint) -- referenced by train.slurm's PRETRAINED_WEIGHTS.
+export WEIGHTS=/path/to/pretrained/ct_cardiac_checkpoint_final.pth

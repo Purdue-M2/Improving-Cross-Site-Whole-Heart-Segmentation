@@ -1,0 +1,14 @@
+# Environment for the MRI CD/E split (Dataset014_MR_RealCD).
+# source this before any nnUNetv2_* command for this split.
+# CHANGE every path below to match your own filesystem layout.
+
+export nnUNet_raw=/path/to/data/mri_cde/raw
+export nnUNet_preprocessed=/path/to/data/mri_cde/preprocessed
+export nnUNet_results=/path/to/data/mri_cde/results
+
+export nnUNet_compile=0
+export nnUNet_extTrainer=/path/to/whs_care/trainers
+
+# Pretrained MRI checkpoint to fine-tune from (e.g. a TotalSegmentator MRI
+# organs checkpoint) -- referenced by train.slurm's PRETRAINED_WEIGHTS.
+export MR_WEIGHTS=/path/to/pretrained/mri_organs_checkpoint_final.pth

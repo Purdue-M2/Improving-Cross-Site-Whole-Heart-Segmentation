@@ -1,0 +1,15 @@
+# Environment for the FULL submission datasets (Dataset001_CARE_CT, 60
+# cases; Dataset002_CARE_MR, 46 cases -- no holdout, used to train the
+# actual models that get submitted to the competition's blind validation).
+# source this before any nnUNetv2_* command for submission training/inference.
+# CHANGE every path below to match your own filesystem layout.
+
+export nnUNet_raw=/path/to/data/submission/raw
+export nnUNet_preprocessed=/path/to/data/submission/preprocessed
+export nnUNet_results=/path/to/data/submission/results
+
+export nnUNet_compile=0
+export nnUNet_extTrainer=/path/to/whs_care/trainers
+
+export WEIGHTS=/path/to/pretrained/ct_cardiac_checkpoint_final.pth
+export MR_WEIGHTS=/path/to/pretrained/mri_organs_checkpoint_final.pth
