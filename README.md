@@ -10,6 +10,9 @@ fixes — pulled out of a larger, messier exploration repo for handoff.
 from 0.9006 for the augmentation alone. See Results below for the full
 per-structure table and how each piece contributes.
 
+## TotalSegmentator Pretrained Weights (CT and MRI)
+https://drive.google.com/drive/folders/1aHZK-MdT0LvUTScgZ38JtDsXdpMzGnUi?usp=sharing 
+
 ## Repo layout
 
 ```
