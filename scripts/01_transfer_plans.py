@@ -9,9 +9,9 @@ preprocessing -- reads plans.json from a local pretrained-weights directory,
 no internet access needed.
 
 Usage:
-    export nnUNet_preprocessed=/path/to/nnUNet_preprocessed
-    python3 01_transfer_plans.py \\
-        --source_plans /path/to/weights/Dataset293_TotalSegmentator_part3_cardiac_1559subj/nnUNetTrainerNoMirroring__nnUNetPlans__3d_fullres/plans.json \\
+    export nnUNet_preprocessed=$PWD/data/ct_abg/preprocessed
+    python3 scripts/01_transfer_plans.py \\
+        --source_plans /path/to/your/totalsegmentator_checkpoint/plans.json \\
         --target_dataset Dataset009_split1_AB_base \\
         --target_plans_name totseg_nnUNetPlans
 

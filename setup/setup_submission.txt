@@ -2,14 +2,19 @@
 # cases; Dataset002_CARE_MR, 46 cases -- no holdout, used to train the
 # actual models that get submitted to the competition's blind validation).
 # source this before any nnUNetv2_* command for submission training/inference.
-# CHANGE every path below to match your own filesystem layout.
+#
+# Fully relative to the repo root -- no manual path edits needed. See
+# setup_ct_abg.txt's comment for why $PWD is the repo root here.
+#
+# Just populate data/submission/{raw,preprocessed,results} per
+# data_split_creation.md. You'll need your own pretrained CT and MRI
+# checkpoints -- pass their paths directly via PRETRAINED_WEIGHTS when you
+# invoke training (see README.md's "How to Run"), no fixed location
+# expected in this repo.
 
-export nnUNet_raw=/path/to/data/submission/raw
-export nnUNet_preprocessed=/path/to/data/submission/preprocessed
-export nnUNet_results=/path/to/data/submission/results
+export nnUNet_raw="$PWD/data/submission/raw"
+export nnUNet_preprocessed="$PWD/data/submission/preprocessed"
+export nnUNet_results="$PWD/data/submission/results"
 
 export nnUNet_compile=0
-export nnUNet_extTrainer=/path/to/whs_care/trainers
-
-export WEIGHTS=/path/to/pretrained/ct_cardiac_checkpoint_final.pth
-export MR_WEIGHTS=/path/to/pretrained/mri_organs_checkpoint_final.pth
+export nnUNet_extTrainer="$PWD/trainers"

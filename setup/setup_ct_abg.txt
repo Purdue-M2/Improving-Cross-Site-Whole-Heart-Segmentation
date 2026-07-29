@@ -1,10 +1,19 @@
 # Environment for the CT AB/G split (Dataset009_split1_AB_base).
 # source this before any nnUNetv2_* command for this split.
-# CHANGE every path below to match your own filesystem layout.
+#
+# Fully relative to the repo root -- no manual path edits needed. Every
+# slurm/*.slurm script `cd`s into $SLURM_SUBMIT_DIR (the repo root) before
+# sourcing this file, so $PWD is the repo root at that point. If you source
+# this file manually from somewhere else, `cd` into the repo root first.
+#
+# Just populate data/ct_abg/{raw,preprocessed,results} per
+# data_split_creation.md. You'll need your own pretrained CT checkpoint --
+# pass its path directly via PRETRAINED_WEIGHTS when you invoke training
+# (see README.md's "How to Run"), no fixed location expected in this repo.
 
-export nnUNet_raw=/path/to/data/ct_abg/raw
-export nnUNet_preprocessed=/path/to/data/ct_abg/preprocessed
-export nnUNet_results=/path/to/data/ct_abg/results
+export nnUNet_raw="$PWD/data/ct_abg/raw"
+export nnUNet_preprocessed="$PWD/data/ct_abg/preprocessed"
+export nnUNet_results="$PWD/data/ct_abg/results"
 
 # Disable torch.compile if on an architecture Triton doesn't support
 # (e.g. aarch64/ARM64 GPU nodes) -- harmless to leave =0 elsewhere too.
@@ -12,8 +21,4 @@ export nnUNet_compile=0
 
 # Points nnU-Net at this repo's custom trainer (BiasField+Bezier) so
 # `-tr nnUNetTrainerLayer2BezierDualNormCT` resolves.
-export nnUNet_extTrainer=/path/to/whs_care/trainers
-
-# Pretrained CT checkpoint to fine-tune from (e.g. a TotalSegmentator
-# cardiac CT checkpoint) -- referenced by train.slurm's PRETRAINED_WEIGHTS.
-export WEIGHTS=/path/to/pretrained/ct_cardiac_checkpoint_final.pth
+export nnUNet_extTrainer="$PWD/trainers"

@@ -1,12 +1,11 @@
 """
 Monotonic Bezier-curve intensity augmentation, ported for nnUNetv2 / batchgeneratorsv2.
 
-This is the Dual-Normalization-derived implementation -- the one used by
-this project's best-performing method, paired with BiasFieldTransform3D
-(bias_field_transform.py) inside nnUNetTrainerLayer2BezierDualNorm. An
-independently-ported SLAug variant with a different curve construction was
-also explored (see the parent project's BEZIER_README.md for the full
-side-by-side comparison) but is not part of this method -- not included here.
+This is the Dual-Normalization-derived implementation. See
+bezier_slaug_transform.py for the separate, independently-ported SLAug
+implementation -- kept as two distinct transforms because the two repos'
+Bezier code differs in real ways, not just cosmetically. See
+BEZIER_README.md for the full side-by-side comparison.
 
 Source: nonlinear_transformation() / bezier_curve() in bezier_curve.py of
 github.com/zzzqzhou/Dual-Normalization (Zhou et al., "Generalizable

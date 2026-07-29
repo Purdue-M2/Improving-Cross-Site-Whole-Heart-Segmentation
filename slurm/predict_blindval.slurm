@@ -5,11 +5,17 @@
 # FULL submission model (trained on all 60 CT / all 46 MRI cases, no
 # holdout), not the AB/G or CD/E split models.
 #
+# IMPORTANT: submit this with `sbatch` from the repo root (whs_care/), e.g.
+#   cd whs_care && sbatch slurm/predict_blindval.slurm ...
+# All paths below are relative to $SLURM_SUBMIT_DIR -- see the note in
+# slurm/train.slurm for why.
+#
 # Usage:
 #   sbatch --export=DATASET_ID=001,TRAINER=nnUNetTrainerLayer2BezierDualNormCT,\
+#          SETUP_FILE=setup/setup_submission.txt,\
 #          IMAGES_TS=/path/to/Dataset001_CARE_CT/imagesTs,\
 #          OUTDIR=/path/to/submission_output \
-#          predict_blindval.slurm
+#          slurm/predict_blindval.slurm
 #-------------------------------------------------------------------------
 #SBATCH -J whs_predict_blindval
 #SBATCH -p gh                          # CHANGE
@@ -21,10 +27,12 @@
 #SBATCH -e logs/predict_blindval_%x_%j.err
 
 set -euo pipefail
+cd "$SLURM_SUBMIT_DIR"
 mkdir -p logs
 
 : "${DATASET_ID:?}"
 : "${TRAINER:?}"
+: "${SETUP_FILE:=setup/setup_submission.txt}"
 : "${IMAGES_TS:?}"
 : "${OUTDIR:?}"
 : "${PLANS:=totseg_nnUNetPlans}"
@@ -33,7 +41,7 @@ mkdir -p logs
 
 source /path/to/miniconda3/etc/profile.d/conda.sh   # CHANGE
 conda activate care                                  # CHANGE
-source "$(dirname "$0")/../setup/setup_submission.txt"   # CHANGE if not using the default submission setup
+source "$SETUP_FILE"
 
 mkdir -p "$OUTDIR"
 

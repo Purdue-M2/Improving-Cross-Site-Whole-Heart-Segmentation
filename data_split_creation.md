@@ -44,16 +44,29 @@ If a future challenge year changes this layout, adjust `FOLDER_MAP` /
 
 ## Step 1 — Build the full nnU-Net raw datasets (no holdout)
 
+Everything below assumes you're running from the repo root (`whs_care/`) --
+`data/` is a relative directory inside this repo (see `setup/*.txt`), not
+somewhere else on your filesystem. There's no path editing to do; just
+populate it.
+
 ```bash
-export nnUNet_raw=/path/to/data/submission/raw
+export nnUNet_raw="$PWD/data/submission/raw"
 python3 splits/prepare_raw.py --raw_data_dir /path/to/care_whs_download --dst "$nnUNet_raw"
 ```
+(`--raw_data_dir` is the one genuinely external path here -- wherever you
+downloaded the CARE-WHS challenge data to. Everything this repo produces
+from that point on stays inside `data/`.)
 
 This produces `Dataset001_CARE_CT` (60 cases) and `Dataset002_CARE_MR` (46
 cases) directly under `$nnUNet_raw`, each with `imagesTr`/`labelsTr`
 populated from the labeled training folders, and `imagesTs` populated with
 the **unlabeled** blind validation cases (no labels -- these are what you
 predict on for actual competition submission, see `predict_blindval.slurm`).
+
+Also get your own two pretrained TotalSegmentator checkpoints (cardiac CT,
+MRI organs) ready now -- this repo doesn't ship them or expect them at a
+fixed path; you'll pass their locations directly via `--source_plans`
+(Step 3 below) and `PRETRAINED_WEIGHTS` (see README.md's "How to Run").
 
 ## Step 2 — Derive the AB/G and CD/E OOD splits
 
@@ -64,7 +77,7 @@ never touch the raw download again.
 ```bash
 python3 splits/setup_ab_g_split.py \
     --src "$nnUNet_raw/Dataset001_CARE_CT" \
-    --dst /path/to/data/ct_abg/raw/Dataset009_split1_AB_base
+    --dst "$PWD/data/ct_abg/raw/Dataset009_split1_AB_base"
 ```
 Site is inferred from the case ID's digit (`Case1xxx` -> A, `Case2xxx` -> B,
 `Case7xxx` -> G) -- this is the CARE-WHS challenge's own numbering
@@ -75,11 +88,13 @@ this repo: `splits/ct_abg_dataset.json`.
 ```bash
 python3 splits/setup_cd_e_split.py \
     --src "$nnUNet_raw/Dataset002_CARE_MR" \
-    --dst /path/to/data/mri_cde/raw/Dataset014_MR_RealCD
+    --dst "$PWD/data/mri_cde/raw/Dataset014_MR_RealCD"
 ```
 `Case3xxx` -> Sites C/D (train), `Case5xxx` -> Site E (test). Symlinks by
 default (cheap -- MRI volumes aren't duplicated on disk); pass `--copy` if
-you need real files (e.g. to move the split to another filesystem later).
+you need real files (e.g. to move the split to another filesystem later --
+symlinks pointing at `data/submission/raw/...` would break if that gets
+moved independently).
 Reference output: `splits/mri_cde_dataset.json`.
 
 **numbering note:** the dataset IDs (009, 014, 001, 002) are arbitrary --
@@ -97,16 +112,22 @@ patch size / spacing / architecture as the checkpoint you're initializing
 from:
 
 ```bash
-export nnUNet_preprocessed=/path/to/data/ct_abg/preprocessed
-python3 slurm/01_transfer_plans.py \
-    --source_plans /path/to/totalsegmentator_ct_cardiac_checkpoint/plans.json \
+export nnUNet_preprocessed="$PWD/data/ct_abg/preprocessed"
+python3 scripts/01_transfer_plans.py \
+    --source_plans /path/to/your/ct_cardiac_checkpoint/plans.json \
     --target_dataset Dataset009_split1_AB_base \
     --target_plans_name totseg_nnUNetPlans
 ```
+(for an MRI split, point `--source_plans` at your MRI organs checkpoint's
+`plans.json` instead. `--source_plans` is the one genuinely external path
+here -- the plans.json bundled with whichever pretrained checkpoint you're
+transferring from.)
 
-Then preprocess:
+Then preprocess (run from the repo root; the SLURM script `cd`s there
+itself, but you're launching `sbatch` from there too):
 ```bash
-sbatch --export=DATASET_ID=009,PLANS=totseg_nnUNetPlans slurm/preprocess.slurm
+sbatch --export=DATASET_ID=009,SETUP_FILE=setup/setup_ct_abg.txt,PLANS=totseg_nnUNetPlans \
+    slurm/preprocess.slurm
 ```
 
 Repeat both steps for each of the four datasets (009 CT AB/G, 014 MRI CD/E,
@@ -123,7 +144,7 @@ case-ID overlap between its own train/val split:
 
 ```python
 import json
-splits = json.load(open("/path/to/preprocessed/Dataset009.../splits_final.json"))
+splits = json.load(open("data/ct_abg/preprocessed/Dataset009.../splits_final.json"))
 train, val = set(splits[0]["train"]), set(splits[0]["val"])
 assert not (train & val), "leakage in internal fold split!"
 ```
